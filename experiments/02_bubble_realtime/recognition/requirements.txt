@@ -1,0 +1,21 @@
+# Shared dependencies for every file under recognizer/ (runtime scripts such as
+# recognizer.bench_latency / recognizer.selftest and the offline training/measurement scripts
+# alike all import from this same set -- there is no real runtime-vs-offline split in this repo).
+#
+# Do NOT install this file directly: torch needs a different wheel for GPU (CUDA) vs CPU-only
+# machines, so pick one of:
+#   pip install -r requirements-cuda.txt   (NVIDIA GPU -- required for real-time use, see README)
+#   pip install -r requirements-cpu.txt    (CPU only -- benchmarking/offline experiments only)
+# Both files pull this one in automatically.
+#
+# Versions pinned exactly to the reference environment (Python 3.13.15, Windows):
+numpy==2.5.3
+scipy==1.18.1
+scikit-learn==1.9.1
+soundfile==0.14.0
+huggingface_hub==1.33.0
+transformers==5.18.0
+
+# WebSocket 전시 서버(recognizer.ws_server)용. 오프라인 실험에는 불필요하지만,
+# 설치 경로를 갈라 혼선을 만들 만큼 무겁지 않아 공용 목록에 둔다.
+websockets==17.3

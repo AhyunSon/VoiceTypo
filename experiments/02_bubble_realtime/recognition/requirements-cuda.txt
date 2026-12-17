@@ -1,0 +1,6 @@
+# Use this file on a machine with an NVIDIA GPU (CUDA 12.8 drivers) -- required for real-time
+# operation, see README "Requirements". Install with:
+#   pip install -r requirements-cuda.txt
+--extra-index-url https://download.pytorch.org/whl/cu128
+-r requirements.txt
+torch==2.11.0+cu128

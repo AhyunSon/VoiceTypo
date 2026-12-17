@@ -1,0 +1,7 @@
+# Use this file on a machine WITHOUT an NVIDIA GPU -- CPU-only, for benchmarking/offline
+# experiments only. See README "Requirements": the pretrained model does NOT run in real time
+# on CPU (measured p95 50.2ms per 10ms hop on a Ryzen 9800X3D, 5x over budget). Install with:
+#   pip install -r requirements-cpu.txt
+--extra-index-url https://download.pytorch.org/whl/cpu
+-r requirements.txt
+torch==2.11.0+cpu
