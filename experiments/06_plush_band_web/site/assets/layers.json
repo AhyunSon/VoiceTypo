@@ -1,0 +1,186 @@
+{
+ "W": 2000,
+ "H": 1030,
+ "bg": "bg.jpg",
+ "dolls": [
+  {
+   "id": "yellow",
+   "name": "노랑",
+   "color": "#f2c230",
+   "body": {
+    "src": "yellow_body.webp",
+    "x": 12,
+    "y": 211,
+    "w": 395,
+    "h": 782
+   },
+   "hair": {
+    "src": "yellow_hair.webp",
+    "x": 80,
+    "y": 136,
+    "w": 392,
+    "h": 295
+   },
+   "foot": 795,
+   "top": 218,
+   "cx": 265.7,
+   "crown": [
+    265.7,
+    263.0
+   ],
+   "hairLen": 209.2,
+   "mouth": [
+    287,
+    375,
+    46,
+    13
+   ],
+   "inflate": false
+  },
+  {
+   "id": "green",
+   "name": "초록",
+   "color": "#b9b234",
+   "body": {
+    "src": "green_body.webp",
+    "x": 496,
+    "y": 188,
+    "w": 259,
+    "h": 803
+   },
+   "hair": {
+    "src": "green_hair.webp",
+    "x": 388,
+    "y": 158,
+    "w": 463,
+    "h": 808
+   },
+   "foot": 811,
+   "top": 196,
+   "cx": 632.5,
+   "crown": [
+    632.5,
+    241.0
+   ],
+   "hairLen": 688.6,
+   "mouth": [
+    613,
+    345,
+    30,
+    30
+   ],
+   "inflate": true
+  },
+  {
+   "id": "pink",
+   "name": "분홍",
+   "color": "#f0306a",
+   "body": {
+    "src": "pink_body.webp",
+    "x": 793,
+    "y": 179,
+    "w": 375,
+    "h": 809
+   },
+   "hair": {
+    "src": "pink_hair.webp",
+    "x": 754,
+    "y": 40,
+    "w": 454,
+    "h": 420
+   },
+   "foot": 799,
+   "top": 186,
+   "cx": 1035.2,
+   "crown": [
+    1035.2,
+    231.0
+   ],
+   "hairLen": 256.4,
+   "mouth": [
+    1059,
+    380,
+    62,
+    20
+   ],
+   "inflate": false
+  },
+  {
+   "id": "beige",
+   "name": "베이지",
+   "color": "#e6cba2",
+   "body": {
+    "src": "beige_body.webp",
+    "x": 1217,
+    "y": 286,
+    "w": 305,
+    "h": 702
+   },
+   "hair": {
+    "src": "beige_hair.webp",
+    "x": 1167,
+    "y": 23,
+    "w": 397,
+    "h": 407
+   },
+   "foot": 799,
+   "top": 294,
+   "cx": 1365.1,
+   "crown": [
+    1365.1,
+    339.0
+   ],
+   "hairLen": 286.6,
+   "mouth": [
+    1362,
+    409,
+    40,
+    20
+   ],
+   "inflate": false
+  },
+  {
+   "id": "teal",
+   "name": "청록",
+   "color": "#4fa8a5",
+   "body": {
+    "src": "teal_body.webp",
+    "x": 1587,
+    "y": 245,
+    "w": 386,
+    "h": 747
+   },
+   "hair": {
+    "src": "teal_hair.webp",
+    "x": 1508,
+    "y": 181,
+    "w": 427,
+    "h": 326
+   },
+   "foot": 799,
+   "top": 254,
+   "cx": 1739.0,
+   "crown": [
+    1739.0,
+    299.0
+   ],
+   "hairLen": 219.4,
+   "mouth": [
+    1754,
+    392,
+    62,
+    22
+   ],
+   "inflate": false
+  }
+ ],
+ "extras": [
+  {
+   "src": "mic.webp",
+   "x": 705,
+   "y": 468,
+   "w": 440,
+   "h": 542
+  }
+ ]
+}

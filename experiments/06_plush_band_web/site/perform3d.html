@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3D · VoiceTypo 공연</title>
+<meta name="claude:search" content="털실 머리 인형 두 마리(노랑·분홍)가 목소리에 맞춰 공연하는 웹 프로토타입. 시작하면 뒤돌아 있던 인형이 앞으로 돌아 인사하고, 낮은 소리엔 앞으로 숙이고 높은 소리엔 고개를 뒤로 젖히며, 모음마다 360도를 8칸으로 나눈 방향으로 돌고, 길게 내면 통통 튀고, 크게 내면 좌우로 떤다. 종료하면 인사하고 다시 뒤돈다. 팀 음성 인식기, 브라우저 마이크, 데모 입력을 고를 수 있다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="style.css?v=7">
+<style>
+.stage-wrap{background:url(assets3d/plate_hi.jpg) center/100% 100% no-repeat}
+#dolls{position:absolute;inset:0}
+#rt3d{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+#fps{position:absolute;right:1.4%;top:2%;font:12px/1 monospace;color:#fff;background:rgba(0,0,0,.4);padding:3px 6px;border-radius:6px}#fps:empty{display:none}
+.doll{position:absolute;will-change:transform}
+.doll img,.doll canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.doll.still{opacity:.96}
+#loading{inset:auto auto 2.4% 1.6%;display:block;padding:4px 12px;border-radius:12px;background:rgba(24,19,27,.78);color:#fff;font:500 14px/1.4 "Noto Sans KR",sans-serif}
+#loading:empty{display:none}
+.cue{position:absolute;left:50%;bottom:6%;transform:translateX(-50%);display:flex;gap:10px}
+.cue button{min-height:52px;padding:0 26px;border-radius:26px;font:400 clamp(20px,2.4vw,28px)/1 "Do Hyeon",sans-serif;border:0;cursor:pointer}
+#startBtn{background:var(--acc,#ffd35c);color:#241b0a}#startBtn:disabled{opacity:.45;cursor:wait}
+#endBtn{background:rgba(24,19,27,.85);color:#fff;border:1.5px solid #fff4}
+.cue button[hidden]{display:none}
+.hud{position:absolute;top:2.4%;right:1.6%;display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end;max-width:60%}
+.hud .v{min-width:1.6em;padding:2px 12px;border-radius:14px;background:rgba(24,19,27,.8);color:#ffd35c;font:400 clamp(22px,3vw,40px)/1.3 "Do Hyeon",sans-serif;text-align:center}
+#tags span{display:inline-block;margin-left:6px;padding:3px 10px;border-radius:12px;background:#ff4f8b;color:#fff;font:700 13px/1.4 "Noto Sans KR",sans-serif}
+.readout{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:15px}
+.readout dt{color:var(--mute)}.readout dd{margin:0;font-weight:700}
+.meter{height:10px;border-radius:5px;background:#2a2330;overflow:hidden;margin-top:6px}
+#lvl{height:100%;width:0;background:#3fc1b8;transition:width .05s}#lvl.loud{background:#ff4f8b}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.row select,.row input[type=text]{min-height:40px;border-radius:10px;border:1px solid #fff3;background:#1b161e;color:inherit;padding:0 10px;font:inherit}
+.row input[type=text]{flex:1;min-width:200px}.row[hidden]{display:none}
+.row button{min-height:40px;padding:0 14px;border-radius:20px;background:var(--card);border:1.5px solid var(--acc);color:var(--acc);font-weight:700}
+.vt-cal{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:14px;margin:6px 0}
+.vt-cal button{min-height:40px;padding:0 14px;border-radius:20px;background:var(--card);border:1.5px solid var(--acc);color:var(--acc);font-weight:700}
+.vt-cal b{font:400 22px/1 "Do Hyeon",sans-serif;color:var(--acc)}.vt-cal small{color:var(--mute)}
+.dial{position:relative;width:200px;height:200px;margin:40px auto 36px;border-radius:50%;border:1.5px solid #ffffff26}
+.dial span{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px;display:grid;place-content:center;gap:1px;border-radius:50%;background:#2a2330;transform:rotate(var(--a)) translateY(-100px) rotate(calc(-1 * var(--a)));transition:background .15s}
+.dial span b{font:400 20px/1 "Do Hyeon",sans-serif;color:#fff}.dial span i{font:500 10px/1 "Noto Sans KR",sans-serif;font-style:normal;color:var(--mute)}
+.dial span.on{background:var(--acc,#ffd35c)}.dial span.on b,.dial span.on i{color:#241b0a}
+.dial em{position:absolute;left:calc(50% - 2px);top:14%;width:4px;height:36%;background:#ff4f8b;border-radius:2px;transform-origin:50% 100%}
+.dial::after{content:"";position:absolute;left:calc(50% - 6px);top:calc(50% - 6px);width:12px;height:12px;border-radius:50%;background:#ff4f8b}
+.map td{padding:5px 8px;border-bottom:1px solid #ffffff14;font-size:14px}.map td:first-child{color:var(--acc);font-weight:700;white-space:nowrap}
+</style>
+</head>
+<body>
+<header class="band top">
+  <div class="brand">
+    <h1>VoiceTypo <em>공연</em></h1>
+    <p>노랑과 분홍이 목소리에 맞춰 함께 움직여요 · 실시간 3D <a href="perform.html" style="color:inherit;opacity:.7">(그림 버전)</a></p>
+  </div>
+</header>
+
+<section class="band stage-band">
+  <div class="stage-wrap">
+    <div id="dolls"></div>
+<canvas id="rt3d" aria-label="노랑·분홍 인형 (실시간 3D)"></canvas>
+<div id="fps"></div>
+    <div class="hud"><span id="tags"></span><span id="vowel" class="v">–</span></div>
+    <div class="live"><i></i><span id="state">뒤돌아 대기</span></div>
+    <div id="loading" class="loading">무대 준비 중…</div>
+    <div class="cue"><button id="startBtn" disabled>시작</button><button id="endBtn" hidden>종료</button></div>
+  </div>
+</section>
+
+<section class="band deck">
+  <div class="card">
+    <h2>입력</h2>
+    <div class="row">
+      <select id="srcSel" aria-label="입력 방식">
+        <option value="ws">팀 인식기 (서은 캘리브레이션 · 웹소켓)</option>
+        <option value="mic">브라우저 마이크</option>
+        <option value="demo">데모</option>
+      </select>
+    </div>
+    <div class="row" id="wsRow"><input id="wsUrl" type="text" aria-label="인식기 주소" spellcheck="false"><button id="wsGo">연결</button></div>
+    <div id="vtCal" class="vt-cal"></div>
+    <p class="hint">팀 인식기: 소리짓(비눗방울)과 같은 방식이에요. 주소 뒤에 <code>?ws=인식 서버 주소&amp;key=열쇠</code>를 붙여 열면 내 마이크 소리를 그 서버로 보내 인식해요. 이 컴퓨터에서 <code>python bubble_serve.py</code>를 켰다면 <code>ws://localhost:8765</code>로 연결하면 돼요. 브라우저 마이크는 링크만 열면 바로 돼요. 스페이스 바로도 시작·종료할 수 있어요.</p>
+  </div>
+  <div class="card">
+    <h2>지금 소리</h2>
+    <dl class="readout">
+      <dt>입력</dt><dd id="src">–</dd>
+      <dt>음높이</dt><dd id="pitch">–</dd>
+      <dt>숙임</dt><dd id="bend">180°</dd>
+      <dt>회전</dt><dd id="turn">0°</dd>
+    </dl>
+    <div class="meter"><div id="lvl"></div></div>
+    <div id="dial" class="dial" role="img" aria-label="모음별 방향: 360도를 8칸으로 나눈 원"></div>
+    <p class="hint">위가 정면(관객 쪽)이에요. 바늘이 지금 인형이 보는 방향이에요. 애는 인식기가 에와 같이 들어서 자리만 잡아 뒀어요.</p>
+  </div>
+  <div class="card">
+    <h2>움직임 연결</h2>
+    <table class="map">
+      <tr><td>음높이</td><td>앞뒤 숙임 — 낮을수록 앞으로 숙이고(아주 낮으면 0°까지 접혀요), 높을수록 고개를 뒤로 젖혀요(최대 210°)</td></tr>
+      <tr><td>모음</td><td>360°를 8칸(45°씩)으로 나눠 모음마다 그 방향으로 돌아요. 끊어서 내면 바로 돌고, "아~~이~~"처럼 이어서 바꾸면 음높이와 함께 곡선을 따라 천천히 돌아요</td></tr>
+      <tr><td>길게</td><td>바운스</td></tr>
+      <tr><td>크게</td><td>살짝 좌우 떨림</td></tr>
+    </table>
+    <label class="slider" for="sFlip"><span>끝까지 숙이는 낮이</span><input id="sFlip" type="range" min="4" max="18" step="1"><b></b></label>
+    <label class="slider" for="sGate"><span>소리 문턱</span><input id="sGate" type="range" min="0.01" max="0.3" step="0.01"><b></b></label>
+    <label class="slider" for="sSpeed"><span>반응 속도</span><input id="sSpeed" type="range" min="0.6" max="2.6" step="0.2"><b></b></label>
+    <label class="slider" for="sLoud"><span>떨림 시작 크기</span><input id="sLoud" type="range" min="0.2" max="0.95" step="0.05"><b></b></label>
+  </div>
+</section>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script>(()=>{let r,j;const p=new Promise((a,b)=>{r=a;j=b});window.VT_3D=()=>p;window.__rtDone=r;window.__rtFail=j;})();</script>
+<script type="module">
+const { start } = await import('./rt3d.js?v=' + (location.search.includes('dev') ? Date.now() : 3));
+try { window.__rt = await start(document.getElementById('rt3d')); window.__rtDone(); setInterval(() => { if (new URLSearchParams(location.search).has('fps')) document.getElementById('fps').textContent = window.__rt.fps().toFixed(0) + ' fps'; }, 500); }
+catch (e) { window.__rtFail(e); }
+</script>
+<script src="perform_app.js?v=8"></script>
+</body>
+</html>

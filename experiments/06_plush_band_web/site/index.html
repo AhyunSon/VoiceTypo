@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VoiceTypo 라이브</title>
+<meta name="claude:search" content="마이크 소리에 맞춰 털실 머리 인형 다섯 마리가 실시간으로 움직이는 웹 프로토타입. 소리 크기, 음높이, 리듬, 밝기, 거칠기를 인형마다 어떻게 연결할지 여러 방식으로 바꿔 보며 비교한다. 어두운 공연 무대 같은 화면 아래에 스펙트럼과 매핑 카드, 조절 슬라이더가 있다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="style.css?v=7">
+<style>
+.stage-wrap{background:url(assets3d/plate_hi.jpg) center/100% 100% no-repeat}
+#dolls{position:absolute;inset:0}
+.doll{position:absolute;transform-origin:50% 90%;will-change:transform}
+.doll img{position:absolute;inset:0;width:100%;height:100%;display:block}
+.vnow{position:absolute;top:2.4%;right:1.6%;min-width:2.2em;padding:2px 12px;border-radius:14px;background:rgba(24,19,27,.78);color:#ffd35c;font:400 clamp(22px,3vw,40px)/1.3 "Do Hyeon",sans-serif;text-align:center}
+.vnow:empty{display:none}
+.solo-pick{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.solo-pick[hidden]{display:none}
+.solo-pick button{min-height:44px;padding:0 16px;border-radius:22px;background:var(--card);border:1.5px solid transparent;font-weight:700;color:var(--ink,#eee);display:flex;align-items:center;gap:8px}
+.solo-pick button::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--dc)}
+.solo-pick button.on{border-color:var(--acc);background:#3a3122;color:var(--acc)}
+.vt-cal{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:14px;margin-bottom:8px}
+.vt-cal button{min-height:40px;padding:0 14px;border-radius:20px;background:var(--card);border:1.5px solid var(--acc);color:var(--acc);font-weight:700}
+.vt-cal b{font:400 22px/1 "Do Hyeon",sans-serif;color:var(--acc)}.vt-cal small{color:var(--mute)}
+.vowels{grid-column:1/-1;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px}
+.vowels span{--on:0;text-align:center;padding:6px 0;border-radius:9px;font:400 20px/1 "Do Hyeon",sans-serif;background:color-mix(in srgb,var(--vc) calc(var(--on)*100%),#1b161e);color:color-mix(in srgb,#241b0a calc(var(--on)*100%),var(--mute))}
+</style>
+</head>
+<body>
+<header class="band top">
+  <div class="brand">
+    <h1>VoiceTypo <em>Live</em></h1>
+    <p>목소리를 내면 다섯 마리가 따라 움직여요</p>
+  </div>
+  <div class="src" role="group" aria-label="소리 입력">
+    <button id="btnMic" class="mic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg><span>마이크 켜기</span></button>
+    <button id="btnDemo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg><span>데모 소리</span></button>
+    <label class="btn" for="file"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg><span>소리 파일</span><input id="file" type="file" accept="audio/*"></label>
+    <button id="btnStop" disabled aria-label="멈춤"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11" rx="1.5"/></svg></button>
+  </div>
+</header>
+
+<section class="band stage-band">
+  <div class="stage-wrap">
+    <div id="dolls"></div>
+    <div id="labels"></div>
+    <div id="vowelNow" class="vnow" aria-live="polite"></div>
+    <div id="live" class="live"><i></i><span id="status">입력 대기</span></div>
+    <div id="loading" class="loading">무대 준비 중…</div>
+  </div>
+  <canvas id="spec" aria-label="실시간 스펙트럼"></canvas>
+</section>
+
+<section class="band deck">
+  <div class="card modes-card">
+    <h2>매핑 방식 <small id="modeDesc"></small></h2>
+    <div id="modes"></div>
+    <div id="custom" hidden><div class="scroll"><table id="customTable"></table></div></div>
+  </div>
+  <div class="card">
+    <h2>들어오는 소리</h2>
+    <div id="meters"></div>
+  </div>
+  <div class="card">
+    <h2>조절</h2>
+    <label class="slider" for="sens"><span>민감도</span><input id="sens" type="range" min="0.3" max="3" step="0.05" value="1.2"><b id="sensV"></b></label>
+    <label class="slider" for="amt"><span>움직임 크기</span><input id="amt" type="range" min="0" max="2" step="0.05" value="1"><b id="amtV"></b></label>
+    <label class="slider" for="gate"><span>소리 문턱</span><input id="gate" type="range" min="0" max="0.3" step="0.01" value="0.06"><b id="gateV"></b></label>
+    <label class="check" for="showMap"><input id="showMap" type="checkbox" checked> 인형 아래 연결 표시</label>
+    <p class="hint">"아·어·오·우·으·이·에·애"를 길게 하나씩 내 보세요. 데모·파일 소리를 들으면서 마이크를 켤 때는 이어폰을 쓰면 소리가 섞이지 않아요.</p>
+  </div>
+</section>
+<script type="module" src="app_live.js?v=10"></script>
+</body>
+</html>
